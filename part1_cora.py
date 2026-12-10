@@ -18,3 +18,11 @@ print(f"Number of classes: {data.y.max().item() + 1}")
 #---------------------------------------------------------------------------#
 
 print(data.edge_index)
+
+'''
+Prints:
+tensor([[ 633, 1862, 2582,  ...,  598, 1473, 2706],
+        [   0,    0,    0,  ..., 2707, 2707, 2707]])
+
+So top row = source, bottom row = target
+'''
