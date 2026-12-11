@@ -26,3 +26,15 @@ tensor([[ 633, 1862, 2582,  ...,  598, 1473, 2706],
 
 So top row = source, bottom row = target
 '''
+
+edges = data.edge_index.t().tolist()
+
+for source, target in edges:
+    if [target, source] not in edges:
+        print(f"Edge ({source}, {target}) is not bidirectional.")
+
+print("All edges are bidirectional if no output is printed above.")
+
+#---------------------------------------------------------------------------#
+# Question 3
+#---------------------------------------------------------------------------#
