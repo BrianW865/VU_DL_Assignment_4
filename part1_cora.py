@@ -5,26 +5,25 @@ import torch
 import torch.nn as nn
 import csv 
 import matplotlib.pyplot as plt
+from models import GCN
 data = Planetoid(root='data/Planetoid', name='Cora')[0]
 
 #---------------------------------------------------------------------------#
 # Question 1 
 #---------------------------------------------------------------------------#
 
-'''
 print(data)
 print(f"Number of nodes: {data.num_nodes}")
 print(f"Number of edges: {data.num_edges}")
 print(f"Number of features: {data.num_features}")
 print(f"Number of classes: {data.y.max().item() + 1}")
-'''
 
 
 #---------------------------------------------------------------------------#
 # Question 2
 #---------------------------------------------------------------------------#
 
-#print(data.edge_index)
+print(data.edge_index)
 
 '''
 Prints:
@@ -34,7 +33,6 @@ tensor([[ 633, 1862, 2582,  ...,  598, 1473, 2706],
 So top row = source, bottom row = target
 '''
 
-'''
 edges = data.edge_index.t().tolist()
 
 for source, target in edges:
@@ -42,7 +40,7 @@ for source, target in edges:
         print(f"Edge ({source}, {target}) is not bidirectional.")
 
 print("All edges are bidirectional if no output is printed above.")
-'''
+
 
 #---------------------------------------------------------------------------#
 # Question 3
@@ -105,16 +103,13 @@ dtype = torch.float
 A_tilde_tensor = torch.sparse_coo_tensor(indices, values, size=size, dtype=dtype)     
 
 #Inspect the result by printing its type
-'''
 print(f"Type of A_tilde_tensor: {type(A_tilde_tensor)}")
 print(f"Shape of A_tilde_tensor: {A_tilde_tensor.shape}")
 print(f"dtype of A_tilde_tensor: {A_tilde_tensor.dtype}")
-'''
+
 #Try to print small slices and report the results
-'''
 print(f"(First 5 rows and columns of A_tilde_tensor):")
 print(f"\n{A_tilde_tensor.to_dense()[:5, :5]}")
-'''
 
 #---------------------------------------------------------------------------#
 # Question 9
@@ -127,10 +122,10 @@ def compute_accuracy(output, labels, mask):
     return accuracy
 
 num_classes = int(data.y.max().item() + 1)
-model = GCN(nr_in_features=data.num_features, hidden_features=32, nr_out_features=num_classes)
+model = GCN(in_features=data.num_features, hidden_features=32, out_features=num_classes)
 
 criterion = nn.CrossEntropyLoss()
-optimizer = torch.optim.Adam(model.parameters(), lr=0.01, weight_decay=5e-4)
+optimizer = torch.optim.Adam(model.parameters(), lr=0.1, weight_decay=5e-4)
 
 train_loss = []
 val_accuracy = []
@@ -192,5 +187,5 @@ ax1.legend(lines, labels, loc='center right')
 
 plt.title('Training Loss and Validation Accuracy over Epochs')
 fig.tight_layout()
-plt.savefig('cora_training_results.png', dpi=300)
+plt.savefig('cora_training.png', dpi=300)
 plt.show()
