@@ -12,7 +12,7 @@ print(protein.is_undirected())
 
 import torch
 
-# Question 12
+# Q12
 torch.random.manual_seed(0)
 indices = torch.randperm(len(dataset))
 
@@ -41,7 +41,7 @@ import torch
 import torch.nn as nn
 
 
-## Question 13: normalized adjacency matrix of a single graph
+## Q13: normalized adjacency matrix of a single graph
 def get_a_norm(graph):
     """
     Return the normalized adjacency matrix A_hat = D~^(-1/2) (A + I) D~^(-1/2) of one graph,
@@ -62,14 +62,14 @@ def get_a_norm(graph):
     return sp.coo_matrix(A_hat, dtype=np.float32)
 
 
-## Question 6 (needed for question 14)
+## Q6
 def to_torch_sparse(coo):
     indices = torch.tensor(np.vstack((coo.row, coo.col)), dtype=torch.long)
     values = torch.tensor(coo.data, dtype=torch.float)
     return torch.sparse_coo_tensor(indices, values, size=coo.shape, dtype=torch.float).coalesce()
 
 
-## Question 14: one batch containing all graphs of a dataset
+## Q14: one batch containing all graphs of a dataset
 def prepare_graphs_batch(dataset):
     adj_matrices = []
     feature_matrices = []
@@ -92,57 +92,12 @@ def prepare_graphs_batch(dataset):
     return A_B, X, batch, y
 
 
-## Question 15 (person 2): GraphClassifier.
+## Q15: GraphClassifier.
 
-try:
-    from models import GraphClassifier
-    print('Using GraphClassifier from models.py')
-except ImportError:
-    print('GraphClassifier not found in models.py, using the local fallback version')
-
-    try:
-        from torch_scatter import scatter
-    except ImportError:
-        scatter = None
-
-    class GCNLayer(nn.Module):
-        def __init__(self, in_features, out_features):
-            super().__init__()
-            self.W = nn.Parameter(torch.empty(in_features, out_features))
-            nn.init.kaiming_uniform_(self.W)
-
-        def forward(self, X, A):
-            return torch.spmm(A, X @ self.W)
-
-    class GCN(nn.Module):
-        def __init__(self, in_features, hidden, out_features):
-            super().__init__()
-            self.layer1 = GCNLayer(in_features, hidden)
-            self.layer2 = GCNLayer(hidden, out_features)
-
-        def forward(self, X, A):
-            return self.layer2(torch.relu(self.layer1(X, A)), A)
-
-    class GraphClassifier(nn.Module):
-        def __init__(self, in_features, hidden, num_classes):
-            super().__init__()
-            self.gcn = GCN(in_features, hidden, hidden)
-            self.linear = nn.Linear(hidden, num_classes)
-
-        def forward(self, X, A, batch):
-            h = torch.relu(self.gcn(X, A))                       # (num_nodes, hidden)
-            num_graphs = int(batch.max()) + 1
-            if scatter is not None:
-                pooled = scatter(h, batch, dim=0, dim_size=num_graphs, reduce='max')
-            else:
-                index = batch.unsqueeze(-1).expand(-1, h.size(1))
-                pooled = torch.zeros(num_graphs, h.size(1), device=h.device).scatter_reduce(
-                    0, index, h, reduce='amax', include_self=False)
-            return self.linear(pooled).squeeze(-1)               # (num_graphs,) logits
+from models import GraphClassifier
 
 
-
-## Question 16: training
+## Q16: training
 def accuracy(logits, y):
     predictions = (torch.sigmoid(logits) > 0.5).float()
     return (predictions == y).float().mean().item()
