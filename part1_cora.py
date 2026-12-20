@@ -1,6 +1,7 @@
 from torch_geometric.datasets import Planetoid
 from scipy.sparse import coo_matrix, diags, identity
 import numpy as np
+import torch
 data = Planetoid(root='data/Planetoid', name='Cora')[0]
 
 #---------------------------------------------------------------------------#
@@ -85,3 +86,27 @@ normalized_A_tilde = (normalized_D_tilde @ A_tilde @ normalized_D_tilde).tocoo()
 assert normalized_A_tilde.shape == (num_nodes, num_nodes)
 assert normalized_A_tilde.dtype == np.float32
 assert normalized_A_tilde.format == 'coo'
+
+#---------------------------------------------------------------------------#
+# Question 6
+#---------------------------------------------------------------------------#
+
+# torch.sparse_coo_tensor(indices, values, size=None, *, dtype=None, device=None, pin_memory=False, requires_grad=False, check_invariants=None, is_coalesced=None)
+# so get: indices, values, size, dtype = float
+
+indices = torch.tensor(np.vstack([normalized_A_tilde.row, normalized_A_tilde.col]), dtype=torch.long)
+values = torch.tensor(normalized_A_tilde.data, dtype=torch.float)
+size = torch.Size([num_nodes, num_nodes])
+dtype = torch.float
+
+A_tilde_tensor = torch.sparse_coo_tensor(indices, values, size=size, dtype=dtype)     
+
+#Inspect the result by printing its type
+print(f"Type of A_tilde_tensor: {type(A_tilde_tensor)}")
+print(f"Shape of A_tilde_tensor: {A_tilde_tensor.shape}")
+print(f"dtype of A_tilde_tensor: {A_tilde_tensor.dtype}")
+
+#Try to print small slices and report the results
+print(f"(First 5 rows and columns of A_tilde_tensor):")
+print(f"\n{A_tilde_tensor.to_dense()[:5, :5]}")
+
